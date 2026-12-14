@@ -2,7 +2,7 @@
 // Collez ici l'URL et la clé "anon public" de votre projet Supabase
 // (Supabase > Project Settings > API). Ne mettez JAMAIS la clé "service_role" ici.
 window.MW_CONFIG = {
-  SUPABASE_URL: "",        // ex. "https://abcdxyz.supabase.co"
+  SUPABASE_URL: "https://bxwpvjetubmochuhbyui.supabase.co",        // ex. "https://abcdxyz.supabase.co"
   SUPABASE_ANON_KEY: "sb_publishable_nX1X5GJJAWHG0Ueho93_6w_izAnLuuY",   // ex. "eyJhbGciOi..."
 
   // Couleur principale de la marque Ateko (code hexadécimal)
