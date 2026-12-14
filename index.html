@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ateko Family · Memory Wall</title>
+<meta name="claude:search" content="Un mur de souvenirs partagé pour la fête de fin d'année d'une entreprise, présenté comme une plateforme de streaming : grande affiche, rangées de vignettes par jour qui défilent, fiche détaillée et diaporama plein écran façon générique de film. Chacun ajoute une photo et un petit mot. Le logo et la couleur de marque se règlent dans la page.">
+<link rel="icon" href="assets/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--acc:#f28c28;--bg:#0b0b0d;--bg2:#17171b;--ink:#f4f4f5;--mut:#a1a1aa}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Outfit,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer;min-height:44px;border-radius:6px;border:0;padding:0 22px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+.px{padding-inline:clamp(16px,4vw,56px)}
+.bw{background:#fff;color:#111}.bg{background:#6d6d6eb3;color:#fff}.ba{background:var(--acc);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:20px;height:68px;background:linear-gradient(#000c,#0000);transition:background .3s}
+.top.solid{background:#0b0b0d}
+.logo{display:flex;align-items:center;height:40px}
+.logo img{max-height:40px;max-width:150px;object-fit:contain}
+.logo b{font:400 34px/1 'Bebas Neue',sans-serif;letter-spacing:1px;color:var(--acc)}
+.top nav{display:flex;gap:18px;font-size:15px;color:#e5e5e5}
+.top nav a{color:inherit;text-decoration:none}.top nav a:hover{color:#fff}
+#q{margin-left:auto;min-height:40px;border-radius:6px;border:1px solid #ffffff40;background:#000a;color:#fff;padding:0 14px;font-size:16px;width:min(240px,45vw)}
+@media(max-width:700px){.top nav{display:none}}
+</style>
+<header class="top px" id="top">
+  <div class="logo" id="logo"><b>ATEKO</b></div>
+  <nav><a href="#rows">Accueil</a><a href="#r-d1">Jour 1</a><a href="#r-d2">Jour 2</a><a href="#r-d3">Jour 3</a></nav>
+  <input id="q" type="search" placeholder="Titres, personnes…" aria-label="Chercher">
+</header>
+
+<style>
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:flex-end;overflow:hidden;background:radial-gradient(120% 90% at 80% 20%,color-mix(in srgb,var(--acc) 55%,#000) ,#0b0b0d 70%)}
+.hero .bgimg{position:absolute;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity 1.2s}
+.hero .bgimg.on{opacity:1;animation:kb 16s ease-out both}
+@keyframes kb{from{transform:scale(1.12)}to{transform:scale(1)}}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(77deg,#000e 0%,#0008 38%,#0000 70%),linear-gradient(0deg,var(--bg) 0%,#0000 32%)}
+.hero .in{position:relative;z-index:1;padding-bottom:clamp(60px,12vh,130px);max-width:760px}
+.tag{display:inline-flex;align-items:center;gap:8px;font-weight:600;letter-spacing:.5px;font-size:14px;color:#e5e5e5}
+.tag i{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--acc);color:#fff;font:400 18px 'Bebas Neue';border-radius:3px;font-style:normal}
+.hero h1{font:400 clamp(54px,10vw,120px)/.9 'Bebas Neue',sans-serif;margin:12px 0 14px;letter-spacing:1px;text-shadow:0 4px 30px #0008}
+.hero p{font-size:clamp(16px,1.6vw,19px);max-width:56ch;margin:0 0 22px;color:#eee;text-shadow:0 2px 8px #000a}
+.meta{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:16px;font-size:15px;color:#ddd}
+.meta .m{color:#46d369;font-weight:700}
+.meta .box{border:1px solid #ffffff80;padding:0 6px;font-size:13px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.acts button{font-size:17px;min-height:48px}
+</style>
+<section class="hero" id="hero">
+  <div class="bgimg" id="bgA"></div><div class="bgimg" id="bgB"></div>
+  <div class="in px">
+    <div class="tag"><i>A</i> UNE PRODUCTION ATEKO</div>
+    <h1>Ateko Family</h1>
+    <div class="meta"><span class="m" id="match">Nouveau</span><span>2026</span><span class="box">Tous publics</span><span>Fin d'année au Riu Baobab · 17 – 19 déc.</span><span id="nCount">0 souvenir</span></div>
+    <p id="heroTxt">L'équipe Ateko, une plage, trois jours et des souvenirs plein les yeux. Ajoutez vos photos et vos petits mots : chaque souvenir devient une scène du film.</p>
+    <div class="acts">
+      <button class="bw" id="playBtn">▶ Lecture</button>
+      <button class="bg" id="addBtn">＋ Ajouter un souvenir</button>
+    </div>
+  </div>
+</section>
+
+<style>
+#rows{position:relative;z-index:2;margin-top:-70px;padding-bottom:60px}
+.row{margin-bottom:34px}
+.row h2{font-size:clamp(19px,2vw,23px);font-weight:600;margin:0 0 10px}
+.rail{position:relative}
+.track{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:clamp(16px,4vw,56px);padding-block:18px;margin-block:-18px;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.card{flex:0 0 clamp(200px,22vw,300px);scroll-snap-align:start;aspect-ratio:16/9;border-radius:6px;overflow:hidden;position:relative;background:var(--bg2);cursor:pointer;transition:transform .25s,box-shadow .25s;border:0;padding:0;text-align:left;color:#fff;display:block}
+.card:hover,.card:focus-visible{transform:scale(1.07);z-index:3;box-shadow:0 14px 34px #000c}
+.card img{width:100%;height:100%;object-fit:cover;display:block}
+.card .ov{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:10px 12px;background:linear-gradient(0deg,#000d,#0000 60%)}
+.card .ov b{font-size:15px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .ov span{font-size:12.5px;color:#ccc}
+.card.txt{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 80%,#000),#1c1c22)}
+.card.txt .q{position:absolute;inset:0;padding:38px 16px 14px;font:600 17px/1.3 Outfit;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .rk{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;font:400 15px 'Bebas Neue';padding:2px 6px;border-radius:3px;letter-spacing:.5px}
+.nav{position:absolute;top:0;bottom:0;width:clamp(16px,4vw,56px);background:#000a;color:#fff;border-radius:0;padding:0;justify-content:center;font-size:30px;opacity:0;transition:opacity .2s;z-index:4}
+.rail:hover .nav,.nav:focus-visible{opacity:1}
+.nav.l{left:0}.nav.r{right:0}
+@media(hover:none){.nav{display:none}}
+.empty{color:var(--mut);padding:40px 0}
+.empty b{display:block;font:400 40px 'Bebas Neue';color:#fff;letter-spacing:1px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#grid .card{flex:none;width:100%}
+.note{font-size:13px;color:#777;margin-top:8px}
+</style>
+<main id="rows" class="px">
+  <div id="status" class="empty">Chargement du programme…</div>
+  <div id="rowsIn"></div>
+  <div id="search" hidden><h2 id="sTitle"></h2><div id="grid"></div></div>
+</main>
+
+<style>
+footer{border-top:1px solid #222;color:#777;font-size:14px;padding-block:28px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+footer button{background:transparent;color:#aaa;box-shadow:inset 0 0 0 1px #333;min-height:40px}
+</style>
+<footer class="px">
+  <span>Memory Wall · Fête de fin d'année Ateko 2026 · Comité « Les Gardiens des Souvenirs »</span>
+  <span id="mode"></span>
+</footer>
+
+<style>
+dialog{border:0;border-radius:10px;padding:0;width:min(860px,96vw);max-height:92vh;background:#181818;color:#fff;box-shadow:0 30px 80px #000}
+dialog::backdrop{background:#000c}
+.x{position:absolute;top:12px;right:12px;width:44px;padding:0;justify-content:center;border-radius:50%;background:#181818;color:#fff;z-index:2;font-size:20px}
+#det .pic{position:relative;background:#000;aspect-ratio:16/9;display:grid;place-items:center;overflow:hidden}
+#det .pic img{width:100%;height:100%;object-fit:contain}
+#det .pic.txt{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 80%,#000),#1c1c22)}
+#det .pic.txt div{font:400 clamp(30px,5vw,56px)/1 'Bebas Neue';letter-spacing:1px;padding:20px;text-align:center}
+#det .pic::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,#181818,#0000)}
+#det .body{padding:4px clamp(18px,4vw,40px) 30px;display:grid;gap:10px}
+#det .dm{font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+#det .by{color:var(--mut)}
+#det .row2{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+form{display:grid;gap:14px;padding:28px clamp(18px,4vw,36px)}
+form h2{margin:0;font:400 40px/1 'Bebas Neue';letter-spacing:1px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px;color:#ddd}
+input[type=text],textarea,select{border:1px solid #444;background:#2a2a2a;color:#fff;border-radius:6px;padding:11px 12px;font-size:16px}
+input[type=color]{width:64px;height:44px;border:0;background:none;padding:0}
+textarea{min-height:110px;resize:vertical}
+.drop{border:2px dashed #555;border-radius:8px;padding:16px;text-align:center;cursor:pointer;color:#aaa;position:relative}
+.drop img{max-height:180px;max-width:100%;margin:0 auto 8px;display:block;border-radius:4px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.fr{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+.err{color:#ff6b6b;font-size:14px;min-height:1em;margin:0}
+.cnt{font-size:13px;color:#888;text-align:right}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sw button{width:36px;min-height:36px;padding:0;border-radius:50%}
+</style>
+<dialog id="det"><button class="x" data-close>✕</button><div id="detIn"></div></dialog>
+
+<dialog id="dlg">
+  <form id="frm">
+    <button type="button" class="x" data-close>✕</button>
+    <h2>Ajouter une scène</h2>
+    <label class="drop"><img id="prev" alt="" hidden><span id="dropTxt">📷 Choisir une photo (facultatif)</span><input type="file" id="file" accept="image/*"></label>
+    <label>Titre de votre souvenir
+      <textarea id="msg" maxlength="280" required placeholder="Le meilleur moment, une blague, un merci…"></textarea>
+      <span class="cnt" id="cnt">0 / 280</span></label>
+    <label>Votre prénom (ou équipe)<input type="text" id="who" maxlength="40" required placeholder="Ex. Khady – équipe Produit"></label>
+    <label>Épisode<select id="day"><option value="1">Jour 1 · 17 décembre</option><option value="2">Jour 2 · 18 décembre</option><option value="3">Jour 3 · 19 décembre</option></select></label>
+    <p class="err" id="err"></p>
+    <div class="fr"><button type="button" class="bg" data-close>Annuler</button><button type="submit" class="ba" id="send">Publier</button></div>
+  </form>
+</dialog>
+
+<style>
+#show{position:fixed;inset:0;z-index:50;background:#000;display:none;overflow:hidden}
+#show.on{display:block}
+#show .s{position:absolute;inset:0;background-size:cover;background-position:center;animation:kb2 9s ease-out both}
+#show .s.txt{background:radial-gradient(120% 90% at 70% 30%,color-mix(in srgb,var(--acc) 70%,#000),#000 75%)}
+@keyframes kb2{from{transform:scale(1.15);opacity:0}12%{opacity:1}to{transform:scale(1)}}
+#show .sh{position:absolute;inset:0;background:linear-gradient(0deg,#000e 0%,#0000 55%),linear-gradient(90deg,#000a,#0000 50%)}
+#show .cap{position:absolute;left:clamp(20px,6vw,90px);right:clamp(20px,6vw,90px);bottom:clamp(80px,14vh,150px);animation:up 1s .4s both}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+#show .cap small{color:var(--acc);font-weight:700;letter-spacing:2px;font-size:clamp(13px,1.4vw,17px)}
+#show .cap h3{font:400 clamp(40px,7vw,96px)/.95 'Bebas Neue';margin:8px 0 10px;letter-spacing:1px;max-width:18ch;overflow-wrap:anywhere}
+#show .cap p{margin:0;color:#ddd;font-size:clamp(16px,1.8vw,22px)}
+#show .lg{position:absolute;top:22px;left:clamp(20px,6vw,90px)}
+#show .ctl{position:absolute;bottom:20px;right:clamp(20px,6vw,90px);display:flex;gap:8px}
+#show .ctl button{background:#ffffff22;color:#fff}
+#show .bar{position:absolute;left:0;bottom:0;height:4px;background:var(--acc);width:0}
+#show .bar.go{animation:pr 8s linear both}
+@keyframes pr{to{width:100%}}
+</style>
+<div id="show" role="dialog" aria-label="Diaporama">
+  <div id="sIn"></div>
+  <div class="lg logo" id="sLogo"></div>
+  <div class="ctl"><button id="prv" aria-label="Précédent">‹</button><button id="pause">❚❚</button><button id="nxt" aria-label="Suivant">›</button><button id="close">Fermer ✕</button></div>
+  <div class="bar" id="pbar"></div>
+</div>
+
+<script src="config.js"></script>
+<script>
+{
+const C=window.MW_CONFIG||{};
+const SB=(C.SUPABASE_URL||'').replace(/\/+$/,''),KEY=C.SUPABASE_ANON_KEY||'';
+const LIVE=!C.ARCHIVE_ONLY&&!!SB&&!!KEY;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAYS={1:'Jour 1 · L’arrivée · 17 déc.',2:'Jour 2 · 18 déc.',3:'Jour 3 · Le grand final · 19 déc.'};
+const pub=p=>`${SB}/storage/v1/object/public/photos/${p}`;
+const H={apikey:KEY,Authorization:'Bearer '+KEY};
+let arch=new Map(),live=new Map(),posts=[],q='',cur=[],curI=0,ready=false;
+const dayOf=t=>{const d=new Date(t);if(d.getFullYear()===2026&&d.getMonth()===11){const n=d.getDate()-16;if(n>=1&&n<=3)return n}return 1};
+$('#day').value=String(dayOf(Date.now()));
+$('#mode').textContent=LIVE?'Mur en direct':'Archive';
+
+/* ---- marque ---- */
+if(/^#[0-9a-f]{6}$/i.test(C.ACCENT||''))document.documentElement.style.setProperty('--acc',C.ACCENT);
+{const im=new Image();im.onload=()=>{for(const el of [$('#logo'),$('#sLogo')]){el.innerHTML='';const c=im.cloneNode();c.alt='Ateko';el.append(c)}};im.src='assets/logo.png'}
+$('#sLogo').innerHTML='<b>ATEKO</b>';
+
+addEventListener('scroll',()=>$('#top').classList.toggle('solid',scrollY>40),{passive:true});
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()}));
+
+/* ---- données ---- */
+const clean=(o,src)=>{
+  const id=String(o.id||'');if(!/^[a-z0-9]{6,32}$/.test(id))return null;
+  const photo=src==='a'?!!o.photo:!!o.has_photo;
+  const img=!photo?'':src==='a'?`photos/${id}.jpg`:pub(id+'.jpg');
+  const th=!photo?'':src==='a'?`photos/thumbs/${id}.jpg`:pub('thumbs/'+id+'.jpg');
+  return{id,msg:String(o.msg||''),who:String(o.who||'Anonyme'),day:[1,2,3].includes(+o.day)?+o.day:1,at:src==='a'?(+o.at||0):(Date.parse(o.created_at)||0),img,th};
+};
+function merge(){
+  const m=new Map(live);for(const[k,v]of arch)m.set(k,v);
+  posts=[...m.values()].sort((a,b)=>b.at-a.at);ready=true;render();
+}
+async function loadArch(){
+  try{const r=await fetch('data/souvenirs.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();arch=new Map(j.map(o=>clean(o,'a')).filter(Boolean).map(p=>[p.id,p]))}}catch(e){}
+}
+async function loadLive(){
+  if(!LIVE)return;
+  try{
+    const r=await fetch(`${SB}/rest/v1/souvenirs?select=id,msg,who,day,has_photo,created_at&order=created_at.desc&limit=2000`,{headers:H});
+    if(!r.ok)throw 0;
+    const j=await r.json();live=new Map(j.map(o=>clean(o,'l')).filter(Boolean).map(p=>[p.id,p]));
+    // un souvenir masqué en modération disparaît aussi de l'affichage
+    for(const k of [...arch.keys()])if(!live.has(k)&&j.length&&arch.get(k).at>Date.parse(j[j.length-1].created_at))arch.delete(k);
+  }catch(e){}
+}
+
+/* ---- rendu ---- */
+function card(p,badge){
+  const rk=badge?`<span class="rk">${badge}</span>`:'';
+  if(p.th)return `<button class="card" data-id="${esc(p.id)}"><img loading="lazy" src="${esc(p.th)}" alt="">${rk}<span class="ov"><b>${esc(p.msg)}</b><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
+  return `<button class="card txt" data-id="${esc(p.id)}">${rk}<span class="q">“${esc(p.msg)}”</span><span class="ov"><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
+}
+function rowHtml(id,title,list,ranked){
+  if(!list.length)return'';
+  return `<section class="row" id="${id}"><h2>${esc(title)}</h2><div class="rail"><button class="nav l" aria-label="Précédent">‹</button><div class="track">${list.map((p,i)=>card(p,ranked&&i<3?'NOUVEAU':'')).join('')}</div><button class="nav r" aria-label="Suivant">›</button></div></section>`;
+}
+function render(){
+  const n=posts.length;
+  $('#nCount').textContent=n+(n>1?' souvenirs':' souvenir');
+  $('#match').textContent=n?(new Set(posts.map(p=>p.who.trim().toLowerCase())).size+' participants'):'Nouveau';
+  const st=$('#status'),s=q.trim().toLowerCase();
+  if(s){
+    const r=posts.filter(p=>(p.who+' '+p.msg).toLowerCase().includes(s));
+    $('#rowsIn').hidden=true;$('#search').hidden=false;st.hidden=true;
+    $('#sTitle').textContent=r.length?`Résultats pour « ${q.trim()} »`:`Aucun résultat pour « ${q.trim()} »`;
+    $('#grid').innerHTML=r.map(p=>card(p)).join('');return;
+  }
+  $('#rowsIn').hidden=false;$('#search').hidden=true;
+  if(!ready)return;
+  if(!n){st.hidden=false;st.innerHTML=LIVE?'<b>Le tournage commence</b>Aucune scène pour l’instant. Cliquez sur « Ajouter un souvenir » pour ouvrir le bal.':'<b>Archive vide</b>Aucun souvenir archivé pour l’instant.';$('#rowsIn').innerHTML='';return}
+  st.hidden=true;
+  $('#rowsIn').innerHTML=
+    rowHtml('r-new','Les derniers souvenirs',posts.slice(0,15),true)+
+    [1,2,3].map(d=>rowHtml('r-d'+d,DAYS[d],posts.filter(p=>p.day===d).slice().reverse())).join('')+
+    rowHtml('r-ph','Les plus belles images',posts.filter(p=>p.img).slice().reverse())+
+    rowHtml('r-mots','Les petits mots',posts.filter(p=>!p.img));
+}
+document.addEventListener('click',e=>{
+  const nv=e.target.closest('.nav');
+  if(nv){const t=nv.parentElement.querySelector('.track');t.scrollBy({left:(nv.classList.contains('r')?1:-1)*t.clientWidth*.9,behavior:'smooth'});return}
+  const c=e.target.closest('.card');
+  if(c){const tr=c.parentElement;cur=[...tr.querySelectorAll('.card')].map(x=>posts.find(p=>p.id===x.dataset.id)).filter(Boolean);curI=cur.findIndex(p=>p.id===c.dataset.id);openDet()}
+});
+document.addEventListener('keydown',e=>{
+  const t=e.target.closest?.('.track');if(!t)return;
+  if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const cs=[...t.children],i=cs.indexOf(document.activeElement),j=Math.max(0,Math.min(cs.length-1,i+(e.key==='ArrowRight'?1:-1)));cs[j]?.focus();cs[j]?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});e.preventDefault()}
+});
+$('#q').addEventListener('input',e=>{q=e.target.value;render()});
+
+/* ---- fiche détail ---- */
+function openDet(){
+  const p=cur[curI];if(!p)return;
+  const pic=p.img?`<div class="pic"><img src="${esc(p.img)}" alt="Photo de ${esc(p.who)}"></div>`:`<div class="pic txt"><div>${esc(DAYS[p.day])}</div></div>`;
+  $('#detIn').innerHTML=`${pic}<div class="body"><div class="meta"><span class="m">${esc(DAYS[p.day])}</span></div><p class="dm">${esc(p.msg)}</p><div class="by">Par ${esc(p.who)}</div><div class="row2">${cur.length>1?'<button class="bg" data-mv="-1">‹ Précédent</button><button class="bg" data-mv="1">Suivant ›</button>':''}</div></div>`;
+  if(!$('#det').open)$('#det').showModal();
+}
+$('#det').addEventListener('click',e=>{const mv=e.target.closest('[data-mv]');if(mv){curI=(curI+ +mv.dataset.mv+cur.length)%cur.length;openDet()}});
+
+/* ---- affiche ---- */
+let hi=0,hFlip=false;
+function heroTick(){
+  const ph=posts.filter(p=>p.img).slice(0,6);if(!ph.length)return;
+  const p=ph[hi%ph.length];hi++;
+  const a=$(hFlip?'#bgA':'#bgB'),b=$(hFlip?'#bgB':'#bgA');hFlip=!hFlip;
+  a.style.backgroundImage=`url("${p.img.replace(/"/g,'%22')}")`;a.classList.remove('on');void a.offsetWidth;a.classList.add('on');b.classList.remove('on');
+}
+setInterval(heroTick,9000);
+
+/* ---- ajout ---- */
+let full=null,thumb=null;
+async function shrink(f,max){
+  const bmp=await createImageBitmap(f);const k=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return await new Promise((ok,ko)=>c.toBlob(b=>b?ok(b):ko(),'image/jpeg',.84));
+}
+if(!LIVE)$('#addBtn').hidden=true;
+$('#addBtn').addEventListener('click',()=>{
+  $('#err').textContent='';
+  try{$('#who').value=localStorage.getItem('mw-who')||''}catch(e){}
+  $('#dlg').showModal();
+});
+$('#msg').addEventListener('input',e=>$('#cnt').textContent=e.target.value.length+' / 280');
+$('#file').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;$('#dropTxt').textContent='Préparation…';
+  try{full=await shrink(f,1600);thumb=await shrink(f,480);$('#prev').src=URL.createObjectURL(thumb);$('#prev').hidden=false;$('#dropTxt').textContent='Changer de photo'}
+  catch(err){full=thumb=null;$('#dropTxt').textContent='Format non lu — essayez un JPEG ou PNG'}
+});
+async function put(path,blob){
+  const r=await fetch(`${SB}/storage/v1/object/photos/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg'},body:blob});
+  if(!r.ok)throw new Error('Envoi de la photo impossible ('+r.status+').');
+}
+const newId=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
+$('#frm').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const msg=$('#msg').value.trim().slice(0,280),who=$('#who').value.trim().slice(0,40),day=+$('#day').value;
+  if(!msg||!who){$('#err').textContent='Ajoutez un titre et votre prénom.';return}
+  const btn=$('#send');btn.disabled=true;btn.textContent='Publication…';$('#err').textContent='';
+  try{
+    const id=newId(),has_photo=!!(full&&thumb);
+    if(has_photo){await put(`thumbs/${id}.jpg`,thumb);await put(`${id}.jpg`,full)}
+    const r=await fetch(`${SB}/rest/v1/souvenirs`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,msg,who,day,has_photo})});
+    if(!r.ok)throw new Error('Publication refusée ('+r.status+').');
+    live.set(id,clean({id,msg,who,day,has_photo,created_at:new Date().toISOString()},'l'));merge();
+    try{localStorage.setItem('mw-who',who)}catch(e){}
+    $('#frm').reset();full=thumb=null;$('#prev').hidden=true;$('#dropTxt').textContent='📷 Choisir une photo (facultatif)';$('#cnt').textContent='0 / 280';$('#day').value=String(dayOf(Date.now()));
+    $('#dlg').close();
+  }catch(err){$('#err').textContent=(err&&err.message)||'La publication a échoué. Réessayez.'}
+  btn.disabled=false;btn.textContent='Publier';
+});
+
+/* ---- diaporama ---- */
+let si=0,timer=null,playing=true,sl=[];
+function slide(){
+  const box=$('#sIn');
+  if(!sl.length){box.innerHTML='<div class="s txt"></div><div class="sh"></div><div class="cap"><small>BIENTÔT</small><h3>Aucune scène pour l’instant</h3></div>';return}
+  si=(si+sl.length)%sl.length;const p=sl[si];
+  box.innerHTML=`<div class="s${p.img?'':' txt'}"></div><div class="sh"></div><div class="cap"><small>${esc(DAYS[p.day]).toUpperCase()}</small><h3>${esc(p.msg)}</h3><p>Avec ${esc(p.who)}</p></div>`;
+  if(p.img)box.firstChild.style.backgroundImage=`url("${p.img.replace(/"/g,'%22')}")`;
+  const bar=$('#pbar');bar.classList.remove('go');void bar.offsetWidth;if(playing)bar.classList.add('go');
+}
+function tick(){clearInterval(timer);if(playing)timer=setInterval(()=>{si++;slide()},8000)}
+$('#playBtn').addEventListener('click',()=>{
+  sl=posts.slice().sort((a,b)=>a.day-b.day||a.at-b.at);si=0;playing=true;$('#pause').textContent='❚❚';
+  $('#show').classList.add('on');slide();tick();
+  try{$('#show').requestFullscreen?.().catch(()=>{})}catch(e){}
+});
+const closeShow=()=>{$('#show').classList.remove('on');clearInterval(timer);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}};
+$('#close').addEventListener('click',closeShow);
+$('#nxt').addEventListener('click',()=>{si++;slide();tick()});
+$('#prv').addEventListener('click',()=>{si--;slide();tick()});
+$('#pause').addEventListener('click',()=>{playing=!playing;$('#pause').textContent=playing?'❚❚':'▶';slide();tick()});
+document.addEventListener('keydown',e=>{
+  if(!$('#show').classList.contains('on'))return;
+  if(e.key==='ArrowRight'){si++;slide();tick()}else if(e.key==='ArrowLeft'){si--;slide();tick()}else if(e.key==='Escape')closeShow();
+});
+
+/* ---- démarrage ---- */
+(async()=>{
+  await Promise.all([loadArch(),loadLive()]);merge();heroTick();
+  if(LIVE)setInterval(async()=>{await loadLive();merge()},20000);
+  setInterval(async()=>{await loadArch();merge()},300000);
+})();
+}
+</script>
+</body>
+</html>
