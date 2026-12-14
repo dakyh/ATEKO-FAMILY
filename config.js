@@ -3,7 +3,7 @@
 // (Supabase > Project Settings > API). Ne mettez JAMAIS la clé "service_role" ici.
 window.MW_CONFIG = {
   SUPABASE_URL: "",        // ex. "https://abcdxyz.supabase.co"
-  SUPABASE_ANON_KEY: "",   // ex. "eyJhbGciOi..."
+  SUPABASE_ANON_KEY: "sb_publishable_nX1X5GJJAWHG0Ueho93_6w_izAnLuuY",   // ex. "eyJhbGciOi..."
 
   // Couleur principale de la marque Ateko (code hexadécimal)
   ACCENT: "#f28c28",
