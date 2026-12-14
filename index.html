@@ -86,6 +86,9 @@ button{cursor:pointer;min-height:44px;border-radius:6px;border:0;padding:0 22px;
 .card .ov span{font-size:12.5px;color:#ccc}
 .card.txt{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 80%,#000),#1c1c22)}
 .card.txt .q{position:absolute;inset:0;padding:38px 16px 14px;font:600 17px/1.3 Outfit;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.card .pl{position:absolute;top:50%;left:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;background:#000a;border:2px solid #fff;display:grid;place-items:center;font-size:18px;color:#fff}
+#det .pic video{width:100%;height:100%;background:#000}
+#show video.s{width:100%;height:100%;object-fit:contain;background:#000;animation:none}
 .card .rk{position:absolute;top:8px;left:8px;background:var(--acc);color:#fff;font:400 15px 'Bebas Neue';padding:2px 6px;border-radius:3px;letter-spacing:.5px}
 .nav{position:absolute;top:0;bottom:0;width:clamp(16px,4vw,56px);background:#000a;color:#fff;border-radius:0;padding:0;justify-content:center;font-size:30px;opacity:0;transition:opacity .2s;z-index:4}
 .rail:hover .nav,.nav:focus-visible{opacity:1}
@@ -121,6 +124,7 @@ dialog::backdrop{background:#000c}
 #det .pic.txt{background:linear-gradient(135deg,color-mix(in srgb,var(--acc) 80%,#000),#1c1c22)}
 #det .pic.txt div{font:400 clamp(30px,5vw,56px)/1 'Bebas Neue';letter-spacing:1px;padding:20px;text-align:center}
 #det .pic::after{content:"";position:absolute;inset:auto 0 0 0;height:30%;background:linear-gradient(0deg,#181818,#0000)}
+#det .pic::after{pointer-events:none}#det .pic:has(video)::after{display:none}
 #det .body{padding:4px clamp(18px,4vw,40px) 30px;display:grid;gap:10px}
 #det .dm{font-size:20px;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
 #det .by{color:var(--mut)}
@@ -146,7 +150,7 @@ textarea{min-height:110px;resize:vertical}
   <form id="frm">
     <button type="button" class="x" data-close>✕</button>
     <h2>Ajouter une scène</h2>
-    <label class="drop"><img id="prev" alt="" hidden><span id="dropTxt">📷 Choisir une photo (facultatif)</span><input type="file" id="file" accept="image/*"></label>
+    <label class="drop"><img id="prev" alt="" hidden><span id="dropTxt">📷 Photo ou 🎬 vidéo de 30 Mo max (facultatif)</span><input type="file" id="file" accept="image/*,video/mp4,video/quicktime,video/webm,video/*"></label>
     <label>Titre de votre souvenir
       <textarea id="msg" maxlength="280" required placeholder="Le meilleur moment, une blague, un merci…"></textarea>
       <span class="cnt" id="cnt">0 / 280</span></label>
@@ -213,7 +217,9 @@ const clean=(o,src)=>{
   const photo=src==='a'?!!o.photo:!!o.has_photo;
   const img=!photo?'':src==='a'?`photos/${id}.jpg`:pub(id+'.jpg');
   const th=!photo?'':src==='a'?`photos/thumbs/${id}.jpg`:pub('thumbs/'+id+'.jpg');
-  return{id,msg:String(o.msg||''),who:String(o.who||'Anonyme'),day:[1,2,3].includes(+o.day)?+o.day:1,at:src==='a'?(+o.at||0):(Date.parse(o.created_at)||0),img,th};
+  const ext=['mp4','mov','webm'].includes(o.ext)?o.ext:'mp4',video=!!o.video;
+  const vurl=!video?'':src==='a'?`videos/${id}.${ext}`:pub(`videos/${id}.${ext}`);
+  return{id,video,vurl,msg:String(o.msg||''),who:String(o.who||'Anonyme'),day:[1,2,3].includes(+o.day)?+o.day:1,at:src==='a'?(+o.at||0):(Date.parse(o.created_at)||0),img,th};
 };
 function merge(){
   const m=new Map(live);for(const[k,v]of arch)m.set(k,v);
@@ -225,7 +231,7 @@ async function loadArch(){
 async function loadLive(){
   if(!LIVE)return;
   try{
-    const r=await fetch(`${SB}/rest/v1/souvenirs?select=id,msg,who,day,has_photo,created_at&order=created_at.desc&limit=2000`,{headers:H});
+    const r=await fetch(`${SB}/rest/v1/souvenirs?select=id,msg,who,day,has_photo,video,ext,created_at&order=created_at.desc&limit=2000`,{headers:H});
     if(!r.ok)throw 0;
     const j=await r.json();live=new Map(j.map(o=>clean(o,'l')).filter(Boolean).map(p=>[p.id,p]));
     // un souvenir masqué en modération disparaît aussi de l'affichage
@@ -236,8 +242,8 @@ async function loadLive(){
 /* ---- rendu ---- */
 function card(p,badge){
   const rk=badge?`<span class="rk">${badge}</span>`:'';
-  if(p.th)return `<button class="card" data-id="${esc(p.id)}"><img loading="lazy" src="${esc(p.th)}" alt="">${rk}<span class="ov"><b>${esc(p.msg)}</b><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
-  return `<button class="card txt" data-id="${esc(p.id)}">${rk}<span class="q">“${esc(p.msg)}”</span><span class="ov"><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
+  if(p.th)return `<button class="card" data-id="${esc(p.id)}"><img loading="lazy" src="${esc(p.th)}" alt="">${rk}${p.video?'<span class="pl">▶</span>':''}<span class="ov"><b>${esc(p.msg)}</b><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
+  return `<button class="card txt" data-id="${esc(p.id)}">${rk}<span class="q">“${esc(p.msg)}”</span>${p.video?'<span class="pl">▶</span>':''}<span class="ov"><span>${esc(p.who)} · Jour ${p.day}</span></span></button>`;
 }
 function rowHtml(id,title,list,ranked){
   if(!list.length)return'';
@@ -279,11 +285,12 @@ $('#q').addEventListener('input',e=>{q=e.target.value;render()});
 /* ---- fiche détail ---- */
 function openDet(){
   const p=cur[curI];if(!p)return;
-  const pic=p.img?`<div class="pic"><img src="${esc(p.img)}" alt="Photo de ${esc(p.who)}"></div>`:`<div class="pic txt"><div>${esc(DAYS[p.day])}</div></div>`;
+  const pic=p.video?`<div class="pic"><video controls playsinline preload="metadata" src="${esc(p.vurl)}"${p.img?` poster="${esc(p.img)}"`:''}></video></div>`:p.img?`<div class="pic"><img src="${esc(p.img)}" alt="Photo de ${esc(p.who)}"></div>`:`<div class="pic txt"><div>${esc(DAYS[p.day])}</div></div>`;
   $('#detIn').innerHTML=`${pic}<div class="body"><div class="meta"><span class="m">${esc(DAYS[p.day])}</span></div><p class="dm">${esc(p.msg)}</p><div class="by">Par ${esc(p.who)}</div><div class="row2">${cur.length>1?'<button class="bg" data-mv="-1">‹ Précédent</button><button class="bg" data-mv="1">Suivant ›</button>':''}</div></div>`;
   if(!$('#det').open)$('#det').showModal();
 }
-$('#det').addEventListener('click',e=>{const mv=e.target.closest('[data-mv]');if(mv){curI=(curI+ +mv.dataset.mv+cur.length)%cur.length;openDet()}});
+$('#det').addEventListener('close',()=>{$('#detIn').innerHTML=''});
+$('#det').addEventListener('click',e=>{const mv=e.target.closest('[data-mv]');if(mv){$('#detIn').innerHTML='';curI=(curI+ +mv.dataset.mv+cur.length)%cur.length;openDet()}});
 
 /* ---- affiche ---- */
 let hi=0,hFlip=false;
@@ -310,14 +317,36 @@ $('#addBtn').addEventListener('click',()=>{
   $('#dlg').showModal();
 });
 $('#msg').addEventListener('input',e=>$('#cnt').textContent=e.target.value.length+' / 280');
+let vid=null,vext='';
+const MAXV=30*1024*1024;
+function poster(file){
+  return new Promise((ok,ko)=>{
+    const v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';
+    const u=URL.createObjectURL(file);v.src=u;
+    const fail=()=>{URL.revokeObjectURL(u);ko()};
+    const t=setTimeout(fail,15000);
+    v.onerror=()=>{clearTimeout(t);fail()};
+    v.onloadedmetadata=()=>{v.currentTime=Math.min(1,(v.duration||2)/2)};
+    v.onseeked=()=>{clearTimeout(t);try{const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);c.toBlob(b=>{URL.revokeObjectURL(u);b?ok(b):ko()},'image/jpeg',.85)}catch(e){fail()}};
+  });
+}
 $('#file').addEventListener('change',async e=>{
-  const f=e.target.files[0];if(!f)return;$('#dropTxt').textContent='Préparation…';
+  const f=e.target.files[0];if(!f)return;full=thumb=vid=null;vext='';$('#prev').hidden=true;$('#err').textContent='';
+  if(f.type.startsWith('video/')||/\.(mp4|mov|webm)$/i.test(f.name)){
+    const ext=(f.name.match(/\.(mp4|mov|webm)$/i)||[])[1]?.toLowerCase()||({'video/quicktime':'mov','video/webm':'webm'}[f.type]||'mp4');
+    if(f.size>MAXV){$('#dropTxt').textContent='Vidéo trop lourde ('+Math.round(f.size/1048576)+' Mo). Maximum 30 Mo : raccourcissez-la ou filmez en 1080p.';e.target.value='';return}
+    vid=f;vext=ext;$('#dropTxt').textContent='Préparation de la vidéo…';
+    try{const pb=await poster(f);full=await shrink(pb,1600);thumb=await shrink(pb,480);$('#prev').src=URL.createObjectURL(thumb);$('#prev').hidden=false}catch(err){}
+    $('#dropTxt').textContent='🎬 Vidéo prête ('+Math.round(f.size/1048576*10)/10+' Mo) · changer';
+    return;
+  }
+  $('#dropTxt').textContent='Préparation…';
   try{full=await shrink(f,1600);thumb=await shrink(f,480);$('#prev').src=URL.createObjectURL(thumb);$('#prev').hidden=false;$('#dropTxt').textContent='Changer de photo'}
   catch(err){full=thumb=null;$('#dropTxt').textContent='Format non lu — essayez un JPEG ou PNG'}
 });
-async function put(path,blob){
-  const r=await fetch(`${SB}/storage/v1/object/photos/${path}`,{method:'POST',headers:{...H,'Content-Type':'image/jpeg'},body:blob});
-  if(!r.ok)throw new Error('Envoi de la photo impossible ('+r.status+').');
+async function put(path,blob,type){
+  const r=await fetch(`${SB}/storage/v1/object/photos/${path}`,{method:'POST',headers:{...H,'Content-Type':type||'image/jpeg'},body:blob});
+  if(!r.ok)throw new Error((type?'Envoi de la vidéo':'Envoi de la photo')+' impossible ('+r.status+').');
 }
 const newId=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghijklmnopqrstuvwxyz0123456789'[x%36]).join('')};
 $('#frm').addEventListener('submit',async e=>{
@@ -326,13 +355,14 @@ $('#frm').addEventListener('submit',async e=>{
   if(!msg||!who){$('#err').textContent='Ajoutez un titre et votre prénom.';return}
   const btn=$('#send');btn.disabled=true;btn.textContent='Publication…';$('#err').textContent='';
   try{
-    const id=newId(),has_photo=!!(full&&thumb);
+    const id=newId(),has_photo=!!(full&&thumb),video=!!vid,ext=video?vext:null;
+    if(video){btn.textContent='Envoi de la vidéo…';await put(`videos/${id}.${ext}`,vid,{mov:'video/quicktime',webm:'video/webm'}[ext]||'video/mp4')}
     if(has_photo){await put(`thumbs/${id}.jpg`,thumb);await put(`${id}.jpg`,full)}
-    const r=await fetch(`${SB}/rest/v1/souvenirs`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,msg,who,day,has_photo})});
+    const r=await fetch(`${SB}/rest/v1/souvenirs`,{method:'POST',headers:{...H,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({id,msg,who,day,has_photo,video,ext})});
     if(!r.ok)throw new Error('Publication refusée ('+r.status+').');
-    live.set(id,clean({id,msg,who,day,has_photo,created_at:new Date().toISOString()},'l'));merge();
+    live.set(id,clean({id,msg,who,day,has_photo,video,ext,created_at:new Date().toISOString()},'l'));merge();
     try{localStorage.setItem('mw-who',who)}catch(e){}
-    $('#frm').reset();full=thumb=null;$('#prev').hidden=true;$('#dropTxt').textContent='📷 Choisir une photo (facultatif)';$('#cnt').textContent='0 / 280';$('#day').value=String(dayOf(Date.now()));
+    $('#frm').reset();full=thumb=vid=null;vext='';$('#prev').hidden=true;$('#dropTxt').textContent='📷 Photo ou 🎬 vidéo de 30 Mo max (facultatif)';$('#cnt').textContent='0 / 280';$('#day').value=String(dayOf(Date.now()));
     $('#dlg').close();
   }catch(err){$('#err').textContent=(err&&err.message)||'La publication a échoué. Réessayez.'}
   btn.disabled=false;btn.textContent='Publier';
@@ -344,11 +374,12 @@ function slide(){
   const box=$('#sIn');
   if(!sl.length){box.innerHTML='<div class="s txt"></div><div class="sh"></div><div class="cap"><small>BIENTÔT</small><h3>Aucune scène pour l’instant</h3></div>';return}
   si=(si+sl.length)%sl.length;const p=sl[si];
-  box.innerHTML=`<div class="s${p.img?'':' txt'}"></div><div class="sh"></div><div class="cap"><small>${esc(DAYS[p.day]).toUpperCase()}</small><h3>${esc(p.msg)}</h3><p>Avec ${esc(p.who)}</p></div>`;
-  if(p.img)box.firstChild.style.backgroundImage=`url("${p.img.replace(/"/g,'%22')}")`;
+  box.innerHTML=(p.video?`<video class="s" autoplay muted playsinline src="${esc(p.vurl)}"></video>`:`<div class="s${p.img?'':' txt'}"></div>`)+`<div class="sh"></div><div class="cap"><small>${esc(DAYS[p.day]).toUpperCase()}</small><h3>${esc(p.msg)}</h3><p>Avec ${esc(p.who)}</p></div>`;
+  if(p.video){const v=box.firstChild;v.onended=()=>{if(playing){si++;slide();tick()}};v.onerror=()=>{if(playing)timer=setTimeout(()=>{si++;slide();tick()},3000)}}
+  else if(p.img)box.firstChild.style.backgroundImage=`url("${p.img.replace(/"/g,'%22')}")`;
   const bar=$('#pbar');bar.classList.remove('go');void bar.offsetWidth;if(playing)bar.classList.add('go');
 }
-function tick(){clearInterval(timer);if(playing)timer=setInterval(()=>{si++;slide()},8000)}
+function tick(){clearTimeout(timer);if(!playing)return;const p=sl[(si+sl.length)%sl.length];if(p&&p.video){const v=$('#sIn video');if(v)v.play?.().catch(()=>{});return}timer=setTimeout(()=>{si++;slide();tick()},8000)}
 $('#playBtn').addEventListener('click',()=>{
   sl=posts.slice().sort((a,b)=>a.day-b.day||a.at-b.at);si=0;playing=true;$('#pause').textContent='❚❚';
   $('#show').classList.add('on');slide();tick();
