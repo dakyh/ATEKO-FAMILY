@@ -6,7 +6,8 @@ const URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.SUPABASE_SERVICE_KEY || "";
 if (!URL || !KEY) { console.log("Secrets Supabase absents : rien à faire."); process.exit(0); }
 
-const H = { apikey: KEY, Authorization: `Bearer ${KEY}` };
+// Les nouvelles clés Supabase (sb_secret_…) passent seulement par l'en-tête apikey
+const H = KEY.startsWith("sb_") ? { apikey: KEY } : { apikey: KEY, Authorization: `Bearer ${KEY}` };
 const DATA = "data/souvenirs.json";
 const okId = id => /^[a-z0-9]{6,32}$/.test(id);
 
@@ -28,25 +29,32 @@ async function download(path, dest) {
 let added = 0, removed = 0;
 for (const row of rows) {
   if (!okId(row.id)) continue;
+  const ext = ["mp4", "mov", "webm"].includes(row.ext) ? row.ext : "mp4";
   if (row.hidden) {
     if (byId.has(row.id)) {
       byId.delete(row.id); removed++;
-      for (const f of [`photos/${row.id}.jpg`, `photos/thumbs/${row.id}.jpg`]) await unlink(f).catch(() => {});
+      for (const f of [`photos/${row.id}.jpg`, `photos/thumbs/${row.id}.jpg`, `videos/${row.id}.${ext}`]) await unlink(f).catch(() => {});
     }
     continue;
   }
   if (byId.has(row.id)) continue;
-  let photo = false;
-  if (row.has_photo) {
-    try {
+  let photo = false, video = false;
+  try {
+    if (row.has_photo) {
       await download(`${row.id}.jpg`, `photos/${row.id}.jpg`);
       await download(`thumbs/${row.id}.jpg`, `photos/thumbs/${row.id}.jpg`);
       photo = true;
-    } catch (e) { console.warn("Photo pas encore disponible, réessai au prochain passage :", e.message); continue; }
-  }
+    }
+    if (row.video) {
+      await mkdir("videos", { recursive: true });
+      await download(`videos/${row.id}.${ext}`, `videos/${row.id}.${ext}`);
+      video = true;
+    }
+  } catch (e) { console.warn("Fichier pas encore disponible, réessai au prochain passage :", e.message); continue; }
   byId.set(row.id, {
     id: row.id, msg: row.msg, who: row.who, day: row.day,
-    at: Date.parse(row.created_at) || 0, photo
+    at: Date.parse(row.created_at) || 0, photo,
+    ...(video ? { video: true, ext } : {})
   });
   added++;
 }
