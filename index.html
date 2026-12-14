@@ -220,6 +220,9 @@ textarea{min-height:110px;resize:vertical}
 #film .rays i{flex:none;width:1.4vw;height:150vh;margin:0 .15vw;background:var(--rc);opacity:0;animation:ray 1.7s calc(2.6s + var(--rd)) ease-out both;border-radius:2px}
 @keyframes rsp{from{transform:scaleX(.12)}to{transform:scaleX(2.6)}}
 @keyframes ray{0%{opacity:0;transform:scaleY(.15)}25%{opacity:1}100%{opacity:0;transform:scaleY(1)}}
+#film .ph{inset:0}
+#film .tt.plain h2,#film .tt.plain p,#film .sub,#film .qt div,#film .end h2,#film .end .acts,#film .mos+.tt h2{animation:none}
+#film .mos img{animation:none;opacity:1}
 #film .flogo{display:flex;justify-content:center;animation:flg 2.6s ease both}
 #film .flogo img{max-width:min(46vw,420px);max-height:30vh;object-fit:contain}
 #film .flogo b{font:400 clamp(70px,14vw,200px)/1 'Bebas Neue';color:var(--acc);letter-spacing:4px}
@@ -493,7 +496,7 @@ function plan(){
   }).filter(x=>x.vis.length||x.txt.length);
   const names=[...new Map(posts.map(p=>[p.who.trim().toLowerCase(),p.who.trim()])).values()].sort((a,b)=>a.localeCompare(b,'fr'));
   const credits=Math.max(14,Math.min(40,10+names.length*.5));
-  const fixed=7+days.length*3.2+8.5+credits+2;
+  const fixed=5+8.5+credits+2;
   const budget=Math.max(30,180-fixed);
   days.forEach(x=>x.txt=pick(x.txt,2));
   const units=days.reduce((s,x)=>s+x.vis.reduce((u,p)=>u+(p.video?2:1),0)+x.txt.length,0)||1;
@@ -506,7 +509,6 @@ function plan(){
 
 async function shot(p,per,tok,n){
   const sub=`<div class="sub">${esc(short(p.msg))}<small>— ${esc(p.who)}</small></div>`;
-  if(n%5===4)fflash();
   if(p.video){
     const dur=Math.max(4,per*2);
     const d=flayer(`<video playsinline preload="auto"${p.img?` poster="${esc(p.img)}"`:''} src="${esc(p.vurl)}"></video><div class="vign"></div>${sub}`);
@@ -515,7 +517,7 @@ async function shot(p,per,tok,n){
     await fwait(dur*1000,tok);v.pause();return;
   }
   await fload(p.img);fcheck(tok);
-  flayer(`<div class="ph k${Math.floor(Math.random()*4)}" style="--d:${per+1.2}s;background-image:url('${p.img.replace(/'/g,'%27')}')"></div><div class="vign"></div>${sub}`);
+  flayer(`<div class="ph" style="background-image:url('${p.img.replace(/'/g,'%27')}')"></div><div class="vign"></div>${sub}`);
   await fwait(per*1000,tok);
 }
 
@@ -526,14 +528,11 @@ async function playFilm(){
   try{
     if(!posts.length){flayer('<div class="tt"><div><p>BIENTÔT</p><h2>Le film arrive</h2><p class="s2">Ajoutez vos souvenirs pour qu’il prenne vie.</p></div></div>');await fwait(5000,tok);closeFilm();return}
     // ouverture
-    flayer(introHtml());playSting();await fwait(4300,tok);
     startMusic();
-    flayer(`<div class="tt"><div><p>UNE PRODUCTION ATEKO</p><h2>Ateko Family</h2><p class="s2">Fin d’année au Riu Baobab · 17 – 19 décembre 2026</p></div></div>`);await fwait(4500,tok);
+    flayer(`<div class="tt plain"><div><h2>Ateko Family</h2><p class="s2">Fin d’année au Riu Baobab · 17 – 19 décembre 2026</p></div></div>`);await fwait(5000,tok);
     // épisodes
     let n=0;
     for(const x of P.days){
-      fflash();
-      flayer(`<div class="tt"><div><p>ÉPISODE ${x.d}</p><h2>${esc(EPI[x.d])}</h2></div></div>`);await fwait(3200,tok);
       const seq=x.vis.slice();
       x.txt.forEach((t,i)=>seq.splice(Math.min(seq.length,Math.round((i+1)*seq.length/(x.txt.length+1))+i),0,t));
       for(const p of seq){
@@ -545,12 +544,11 @@ async function playFilm(){
     const tiles=posts.filter(p=>p.th||p.img).slice(0,72);
     if(tiles.length){
       const c=Math.max(3,Math.ceil(Math.sqrt(tiles.length*16/9)));
-      fflash();
       flayer(`<div class="mos" style="--c:${c}">${tiles.map(p=>`<img src="${esc(p.th||p.img)}" alt="" style="--dl:${(Math.random()*3).toFixed(2)}s">`).join('')}</div><div class="tt"><h2>Merci à tous</h2></div>`);
       await fwait(8500,tok);
     }
     // générique
-    flayer(`<div class="cr" style="--d:${P.credits}s"><p>AVEC</p><div class="nm">${P.names.map(n=>`<div>${esc(n)}</div>`).join('')}</div><p>UN SOUVENIR SIGNÉ</p><div>Le comité « Les Gardiens des Souvenirs »</div><p>UNE PRODUCTION</p><div class="flogo">${logoHtml()}</div></div>`);
+    flayer(`<div class="cr" style="--d:${P.credits}s"><p>AVEC</p><div class="nm">${P.names.map(n=>`<div>${esc(n)}</div>`).join('')}</div><p>UN SOUVENIR SIGNÉ</p><div>Le comité « Les Gardiens des Souvenirs »</div></div>`);
     await fwait(P.credits*1000,tok);
     fadeMusic();
     flayer(`<div class="end"><div><h2>Fin</h2><div class="acts"><button class="bw" data-fa="again">↻ Revoir</button><button class="bg" data-fa="close">Fermer</button></div></div></div>`);
