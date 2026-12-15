@@ -316,8 +316,9 @@ function merge(){
   const m=new Map(live);for(const[k,v]of arch)m.set(k,v);
   posts=[...m.values()].sort((a,b)=>b.at-a.at);ready=true;render();
 }
+let HIDDEN=new Set();
 async function loadArch(){
-  try{const r=await fetch('data/souvenirs.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();arch=new Map(j.map(o=>clean(o,'a')).filter(Boolean).map(p=>[p.id,p]))}}catch(e){}
+  try{const r=await fetch('data/souvenirs.json?t='+Date.now(),{cache:'no-store'});if(r.ok){const j=await r.json();arch=new Map(j.map(o=>clean(o,'a')).filter(Boolean).filter(p=>!HIDDEN.has(p.id)).map(p=>[p.id,p]))}}catch(e){}
 }
 // full=true : liste complète (au démarrage puis toutes les 5 min, pour la modération)
 // full=false : seulement les nouveaux souvenirs depuis le dernier passage (léger)
@@ -334,8 +335,9 @@ async function loadLive(full){
     const rows=j.map(o=>clean(o,'l')).filter(Boolean);
     if(full||!since){
       live=new Map(rows.map(p=>[p.id,p]));
-      // un souvenir masqué en modération disparaît aussi de l'affichage
-      for(const k of [...arch.keys()])if(!live.has(k)&&j.length&&arch.get(k).at>Date.parse(j[j.length-1].created_at))arch.delete(k);
+      // Les souvenirs ne sont jamais effacés de la base, seulement masqués :
+      // un souvenir archivé absent de la liste complète a donc été supprimé par l'admin.
+      if(j.length<2000){HIDDEN=new Set([...arch.keys()].filter(k=>!live.has(k)));HIDDEN.forEach(k=>arch.delete(k))}
     }else rows.forEach(p=>live.set(p.id,p));
   }catch(e){}
 }
@@ -428,7 +430,7 @@ async function adminDelete(id){
     if(p.video)files.push(p.vurl.slice(p.vurl.indexOf('videos/')));
     await fetch(`${SB}/storage/v1/object/photos`,{method:'DELETE',headers:{...AH,'Content-Type':'application/json'},body:JSON.stringify({prefixes:files})}).catch(()=>{});
   }
-  live.delete(id);arch.delete(id);merge();
+  HIDDEN.add(id);live.delete(id);arch.delete(id);merge();
 }
 function openLogin(){$('#aErr').textContent='';$('#aPass').value='';$('#alog').showModal()}
 $('#afrm').addEventListener('submit',async e=>{
@@ -669,10 +671,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#film').classLis
 
 /* ---- démarrage ---- */
 (async()=>{
-  await Promise.all([loadArch(),loadLive(true)]);merge();heroTick();
+  await loadArch();await loadLive(true);merge();heroTick();
   // léger toutes les 20 s, seulement si la page est visible ; complet toutes les 5 min
   if(LIVE)setInterval(async()=>{if(document.hidden)return;await loadLive(false);merge()},20000);
-  setInterval(async()=>{if(document.hidden)return;await Promise.all([loadArch(),loadLive(true)]);merge()},300000);
+  setInterval(async()=>{if(document.hidden)return;await loadArch();await loadLive(true);merge()},300000);
   document.addEventListener('visibilitychange',async()=>{if(!document.hidden&&LIVE){await loadLive(false);merge()}});
 })();
 }
