@@ -145,6 +145,23 @@ textarea{min-height:110px;resize:vertical}
 .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .sw button{width:36px;min-height:36px;padding:0;border-radius:50%}
 </style>
+<style>
+#abar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#b91c1c;color:#fff;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:8px clamp(16px,4vw,56px);font-size:14px}
+#abar button{min-height:36px;background:#ffffff26;color:#fff}
+body.admin footer{padding-bottom:70px}
+.bdel{background:#b91c1c;color:#fff}
+</style>
+<div id="abar" hidden><span>🔒 Mode admin · <b id="aMail"></b> · ouvrez un souvenir pour le supprimer</span><button id="aOut">Se déconnecter</button></div>
+<dialog id="alog">
+  <form id="afrm">
+    <button type="button" class="x" data-close>✕</button>
+    <h2>Connexion admin</h2>
+    <label>E-mail<input type="text" id="aEmail" autocomplete="username" value="dykha2704@gmail.com"></label>
+    <label>Mot de passe<input type="password" id="aPass" autocomplete="current-password" required style="border:1px solid #444;background:#2a2a2a;color:#fff;border-radius:6px;padding:11px 12px;font-size:16px"></label>
+    <p class="err" id="aErr"></p>
+    <div class="fr"><button type="submit" class="ba" id="aGo">Se connecter</button></div>
+  </form>
+</dialog>
 <dialog id="det"><button class="x" data-close>✕</button><div id="detIn"></div></dialog>
 
 <dialog id="dlg">
@@ -370,11 +387,60 @@ $('#q').addEventListener('input',e=>{q=e.target.value;render()});
 function openDet(){
   const p=cur[curI];if(!p)return;
   const pic=p.video?`<div class="pic"><video controls playsinline preload="metadata" src="${esc(p.vurl)}"${p.img?` poster="${esc(p.img)}"`:''}></video></div>`:p.img?`<div class="pic"><img src="${esc(p.img)}" alt="Photo de ${esc(p.who)}"></div>`:`<div class="pic txt"><div>${esc(DAYS[p.day])}</div></div>`;
-  $('#detIn').innerHTML=`${pic}<div class="body"><div class="meta"><span class="m">${esc(DAYS[p.day])}</span></div><p class="dm">${esc(p.msg)}</p><div class="by">Par ${esc(p.who)}</div><div class="row2">${cur.length>1?'<button class="bg" data-mv="-1">‹ Précédent</button><button class="bg" data-mv="1">Suivant ›</button>':''}</div></div>`;
+  $('#detIn').innerHTML=`${pic}<div class="body"><div class="meta"><span class="m">${esc(DAYS[p.day])}</span></div><p class="dm">${esc(p.msg)}</p><div class="by">Par ${esc(p.who)}</div><div class="row2">${cur.length>1?'<button class="bg" data-mv="-1">‹ Précédent</button><button class="bg" data-mv="1">Suivant ›</button>':''}${adminOn()?`<button class="bdel" data-adel="${esc(p.id)}">🗑 Supprimer ce souvenir</button>`:''}</div><p class="err" id="delErr"></p></div>`;
   if(!$('#det').open)$('#det').showModal();
 }
 $('#det').addEventListener('close',()=>{$('#detIn').innerHTML=''});
-$('#det').addEventListener('click',e=>{const mv=e.target.closest('[data-mv]');if(mv){$('#detIn').innerHTML='';curI=(curI+ +mv.dataset.mv+cur.length)%cur.length;openDet()}});
+$('#det').addEventListener('click',async e=>{
+  const mv=e.target.closest('[data-mv]');if(mv){$('#detIn').innerHTML='';curI=(curI+ +mv.dataset.mv+cur.length)%cur.length;openDet();return}
+  const b=e.target.closest('[data-adel]');if(!b)return;
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Confirmer la suppression ?';return}
+  b.disabled=true;b.textContent='Suppression…';
+  try{await adminDelete(b.dataset.adel);$('#det').close()}
+  catch(err){b.disabled=false;b.dataset.ok='';b.textContent='🗑 Supprimer ce souvenir';$('#delErr').textContent=err.message||'Suppression impossible.'}
+});
+
+/* ---- mode admin (Supabase Auth) ---- */
+let ADM=null;
+try{ADM=JSON.parse(sessionStorage.getItem('mw-admin')||'null')}catch(e){}
+function adminOn(){return !!(ADM&&ADM.exp>Date.now())}
+function showAdmin(){
+  const on=adminOn();$('#abar').hidden=!on;document.body.classList.toggle('admin',on);
+  if(on)$('#aMail').textContent=ADM.email;
+}
+async function adminLogin(email,password){
+  const r=await fetch(`${SB}/auth/v1/token?grant_type=password`,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok||!j.access_token)throw new Error(r.status===400?'E-mail ou mot de passe incorrect.':'Connexion impossible ('+r.status+').');
+  ADM={token:j.access_token,email,exp:Date.now()+((j.expires_in||3600)-60)*1000};
+  try{sessionStorage.setItem('mw-admin',JSON.stringify(ADM))}catch(e){}
+}
+async function adminDelete(id){
+  if(!adminOn()){openLogin();throw new Error('Session expirée : reconnectez-vous.')}
+  const AH={apikey:KEY,Authorization:'Bearer '+ADM.token};
+  const p=posts.find(x=>x.id===id);
+  // 1. masquer (le plus important : disparaît du mur, le robot le retire de GitHub)
+  const r=await fetch(`${SB}/rest/v1/souvenirs?id=eq.${encodeURIComponent(id)}`,{method:'PATCH',headers:{...AH,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({hidden:true})});
+  if(!r.ok)throw new Error(r.status===401||r.status===403?'Accès refusé : ce compte n’est pas admin.':'Suppression refusée ('+r.status+').');
+  // 2. supprimer les fichiers de Supabase (s'ils y sont encore)
+  if(p&&(p.img||p.video)){
+    const files=[`${id}.jpg`,`thumbs/${id}.jpg`];
+    if(p.video)files.push(p.vurl.slice(p.vurl.indexOf('videos/')));
+    await fetch(`${SB}/storage/v1/object/photos`,{method:'DELETE',headers:{...AH,'Content-Type':'application/json'},body:JSON.stringify({prefixes:files})}).catch(()=>{});
+  }
+  live.delete(id);arch.delete(id);merge();
+}
+function openLogin(){$('#aErr').textContent='';$('#aPass').value='';$('#alog').showModal()}
+$('#afrm').addEventListener('submit',async e=>{
+  e.preventDefault();const btn=$('#aGo');btn.disabled=true;$('#aErr').textContent='';
+  try{await adminLogin($('#aEmail').value.trim(),$('#aPass').value);$('#alog').close();showAdmin();if(location.hash==='#admin')history.replaceState(null,'',location.pathname)}
+  catch(err){$('#aErr').textContent=err.message}
+  btn.disabled=false;
+});
+$('#aOut').addEventListener('click',()=>{ADM=null;try{sessionStorage.removeItem('mw-admin')}catch(e){}showAdmin()});
+function checkAdminHash(){if(location.hash==='#admin'&&LIVE){adminOn()?showAdmin():openLogin()}}
+addEventListener('hashchange',checkAdminHash);
+showAdmin();checkAdminHash();
 
 /* ---- affiche ---- */
 let hi=0,hFlip=false;
