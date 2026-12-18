@@ -4,7 +4,7 @@
 // et seulement pour les souvenirs publiés depuis plus de DELAI_MIN minutes.
 import { readFile, writeFile, stat } from "node:fs/promises";
 
-const DELAI_MIN = 30;
+const DELAI_MIN = 10;
 const URL = (process.env.SUPABASE_URL || "").replace(/\/+$/, "");
 const KEY = process.env.SUPABASE_SERVICE_KEY || "";
 if (!URL || !KEY) { console.log("Secrets Supabase absents : rien à faire."); process.exit(0); }
